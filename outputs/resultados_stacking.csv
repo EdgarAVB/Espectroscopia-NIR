@@ -1,0 +1,5 @@
+Modelo,Accuracy,Precision (macro),Recall (macro),F1-score (macro),Tiempo Entrenamiento (s),Tiempo Inferencia Lote (s)
+Stacking 1,0.8883,0.8904,0.8908,0.8904,32.5,0.2189
+Stacking 2,0.8717,0.8752,0.8752,0.8749,6.09,0.2551
+Stacking 3,0.885,0.8884,0.8867,0.8869,2.92,0.2288
+Stacking 4,0.8658,0.869,0.8683,0.8683,24.65,0.1147

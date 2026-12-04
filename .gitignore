@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+excels_nir/
+.vscode/
+data/Espectros.zip
