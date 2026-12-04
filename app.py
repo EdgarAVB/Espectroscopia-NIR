@@ -395,7 +395,21 @@ def run_full_colab_pipeline(df, wl_cols, wavelengths, n_files, progress_bar, sta
         dist_df = df.groupby(["Variedad", "Region"]).size().reset_index(name="N_Espectros")
     else:
         dist_df = df.groupby(["Variedad"]).size().reset_index(name="N_Espectros")
+# Exportar los 3 datasets consolidados en outputs/
+    meta_cols = [c for c in ["Sample_ID", "Variedad", "Region"] if c in df.columns]
+    df.to_csv(os.path.join(OUTPUTS_DIR, "dataset_consolidado_crudo.csv"), index=False)
 
+    df_snv_out = pd.concat(
+        [df[meta_cols].reset_index(drop=True), pd.DataFrame(X_snv, columns=wl_cols)],
+        axis=1,
+    )
+    df_snv_out.to_csv(os.path.join(OUTPUTS_DIR, "dataset_preprocesado_snv.csv"), index=False)
+
+    df_pca_out = pd.concat(
+        [df[meta_cols].reset_index(drop=True), pd.DataFrame(pca.transform(X_snv), columns=["PC1", "PC2", "PC3"])],
+        axis=1,
+    )
+    df_pca_out.to_csv(os.path.join(OUTPUTS_DIR, "dataset_pca_3comp.csv"), index=False)
     # Guardar artefactos en disco
     joblib.dump(best_model, os.path.join(MODELS_DIR, "best_model.joblib"))
     joblib.dump(pca, os.path.join(MODELS_DIR, "pca.joblib"))
@@ -493,6 +507,18 @@ with tab1:
         c4.metric("Tiempo Entrenamiento", f"{meta['total_train_time_s']} s")
 
         st.dataframe(pd.DataFrame(meta["distribution"]), use_container_width=True)
+        st.markdown("### Descargar Dataset Consolidado (.csv)")
+        d1, d2, d3 = st.columns(3)
+        for col_btn, fname, label in [
+            (d1, "dataset_consolidado_crudo.csv", "⬇️ Dataset Crudo (4,000 x 164)"),
+            (d2, "dataset_preprocesado_snv.csv", "⬇️ Dataset Preprocesado SNV"),
+            (d3, "dataset_pca_3comp.csv", "⬇️ Dataset Reducido PCA (3 comp.)"),
+        ]:
+            fpath = os.path.join(OUTPUTS_DIR, fname)
+            if os.path.exists(fpath):
+                with open(fpath, "rb") as f:
+                    col_btn.download_button(label, f.read(), file_name=fname, mime="text/csv")
+        
 
 # --- PESTAÑA 2: ANÁLISIS ESPECTRAL ---
 with tab2:
